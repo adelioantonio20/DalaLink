@@ -77,5 +77,27 @@ Toda a equipa (Product Owner e agentes Gemini / Antigravity) deve manter e consu
 
 ## Estado Actual
 
-- **Fase 0:** Concluída (Tabuleiro tradicional de 80 casas na Disposição Original Anti-horário aprovado).
-- **Fase 1 — Design e Prototipagem:** Entregáveis concluídos (`DESIGN_SYSTEM.md`, `USER_FLOWS.md` e protótipo clicável `prototipo_ui_ux_fase1.html`), **aguardando aprovação do Product Owner** para avançar para a **Fase 2 (Fundação Técnica)**.
+- **Fase 0 — Descoberta e Validação:** Concluída (`BOARD_SPEC.json` aprovado — 80 casas anti-horário).
+- **Fase 1 — Design e Prototipagem:** Concluída e aprovada pelo Product Owner (`DESIGN_SYSTEM.md`, `USER_FLOWS.md`, protótipo navegável).
+- **Fase 2 — Fundação Técnica:** Entregáveis concluídos (`infra/`, `backend/` NestJS + migração PostgreSQL MVP, `mobile/` Flutter Android/iOS com `OfficialBoardPainter`), **aguardando aprovação do Product Owner** para avançar para a **Fase 3 (Motor de Jogo configurável)**.
+
+---
+
+## Como Executar Localmente (Desenvolvimento)
+
+```bash
+# 1. Subir PostgreSQL 16 (com migração 001 automática) e Redis 7
+docker compose -f infra/docker-compose.yml up -d
+
+# 2. Backend NestJS (API + WebSockets)
+cd backend
+npm install
+npm run typecheck && npm test
+npm run start:dev
+
+# 3. Aplicação Mobile Flutter (Android-first)
+cd mobile
+flutter pub get
+flutter analyze && flutter test
+flutter build apk --release
+```
