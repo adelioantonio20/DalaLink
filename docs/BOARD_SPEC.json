@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.1.0",
+  "status": "APPROVED_BY_PO",
+  "approvedAt": "2026-11-22",
+  "boardName": "Não Te Errites — Tabuleiro Tradicional Angolano (80 Casas — Disposição Original)",
+  "referenceSource": "Imagem física fornecida pelo Product Owner — Disposição Original (Anti-horário) aprovada",
+  "grid": {
+    "widthUnits": 24,
+    "heightUnits": 24,
+    "centerGoal": { "x": 10, "y": 10, "width": 4, "height": 4 },
+    "bases": {
+      "BLUE":   { "namePt": "Azul",     "corner": "TOP_LEFT",     "x": 0,  "y": 0,  "width": 9, "height": 9, "hex": "#0284C7", "piecesCount": 4 },
+      "RED":    { "namePt": "Vermelho", "corner": "TOP_RIGHT",    "x": 15, "y": 0,  "width": 9, "height": 9, "hex": "#DC2626", "piecesCount": 4 },
+      "GREEN":  { "namePt": "Verde",    "corner": "BOTTOM_RIGHT", "x": 15, "y": 15, "width": 9, "height": 9, "hex": "#16A34A", "piecesCount": 4 },
+      "PURPLE": { "namePt": "Roxo",     "corner": "BOTTOM_LEFT",  "x": 0,  "y": 15, "width": 9, "height": 9, "hex": "#7E22CE", "piecesCount": 4 }
+    }
+  },
+  "metrics": {
+    "maxPlayers": 4,
+    "piecesPerPlayer": 4,
+    "totalPieces": 16,
+    "perimeterTrackLength": 80,
+    "stepsFromStartToOwnFicha": 75,
+    "corridorLengthPerPlayer": 9,
+    "totalStepsFromStartToGoal": 85,
+    "fCellsCount": 8,
+    "fichaCellsCount": 4,
+    "corridorLabels": ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  },
+  "twoPlayerOpposingSeats": ["BLUE", "GREEN"],
+  "orientation": {
+    "approvedMode": "ORIGINAL_IMAGE_CCW",
+    "direction": "COUNTER_CLOCKWISE",
+    "description": "Disposição Original da Imagem de Referência (Anti-horário) aprovada pelo Product Owner. Cada jogador percorre as 80 casas no sentido anti-horário (1..19), entrando na sua FICHA e corredor final 1..9 até à META central.",
+    "fichaOwnerByArm": {
+      "TOP": "BLUE",
+      "RIGHT": "RED",
+      "BOTTOM": "GREEN",
+      "LEFT": "PURPLE"
+    },
+    "players": {
+      "BLUE":   { "startTrackIndex": 10, "secondarySafeFIndex": 0,  "fichaTrackIndex": 15, "corridorArm": "TOP" },
+      "PURPLE": { "startTrackIndex": 70, "secondarySafeFIndex": 60, "fichaTrackIndex": 75, "corridorArm": "LEFT" },
+      "GREEN":  { "startTrackIndex": 50, "secondarySafeFIndex": 40, "fichaTrackIndex": 55, "corridorArm": "BOTTOM" },
+      "RED":    { "startTrackIndex": 30, "secondarySafeFIndex": 20, "fichaTrackIndex": 35, "corridorArm": "RIGHT" }
+    }
+  },
+  "notes": [
+    "Geometria e orientação (Disposição Original da Imagem — Anti-horário) aprovadas pelo Product Owner.",
+    "Não utiliza modelo genérico de Ludo de 52 ou 40 casas.",
+    "Todos os algarismos romanos (I..IX) dos corredores foram substituídos por números árabes (1..9).",
+    "Corrigido erro tipográfico da foto original no braço direito (VI repetido no lugar de IV -> 4).",
+    "Sem escudos de clubes nem marcas de terceiros.",
+    "Regras dinâmicas de partida (condições de saída da base/FICHA, capturas, jogadas extras e penalizações) permanecem configuráveis e pendentes de confirmação final do PO."
+  ]
+}
