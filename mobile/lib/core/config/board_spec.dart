@@ -224,6 +224,41 @@ class BoardSpec {
     TrackCellSpec(cwIndex: 79, gx: 3, gy: 9),
   ];
 
+  static const Map<BoardPlayerColor, int> startTrackIndexByColor = {
+    BoardPlayerColor.blue: 10,
+    BoardPlayerColor.purple: 70,
+    BoardPlayerColor.green: 50,
+    BoardPlayerColor.red: 30,
+  };
+
+  static const Map<BoardPlayerColor, BoardArm> corridorArmByColor = {
+    BoardPlayerColor.blue: BoardArm.top,
+    BoardPlayerColor.purple: BoardArm.left,
+    BoardPlayerColor.green: BoardArm.bottom,
+    BoardPlayerColor.red: BoardArm.right,
+  };
+
+  static int? progressToTrackIndex(BoardPlayerColor color, int progress) {
+    if (progress < 0 || progress > 75) return null;
+    final int startIdx = startTrackIndexByColor[color]!;
+    return ((startIdx - progress) % perimeterLength + perimeterLength) % perimeterLength;
+  }
+
+  /// Devolve o ponto central em unidades de grelha (0..24) para qualquer passo 0..85.
+  static Offset progressCenterInUnits(BoardPlayerColor color, int progress) {
+    if (progress >= 85) {
+      return const Offset(12.0, 12.0);
+    }
+    if (progress >= 76) {
+      final arm = corridorArmByColor[color]!;
+      final cell = corridorCells(arm)[progress - 76];
+      return Offset(cell.gx + cell.gw / 2.0, cell.gy + cell.gh / 2.0);
+    }
+    final int idx = progressToTrackIndex(color, progress.clamp(0, 75))!;
+    final cell = perimeterCells[idx];
+    return Offset(cell.gx + cell.gw / 2.0, cell.gy + cell.gh / 2.0);
+  }
+
   static List<CorridorCellSpec> corridorCells(BoardArm arm) {
     return List.generate(corridorLength, (i) {
       switch (arm) {

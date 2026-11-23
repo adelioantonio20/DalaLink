@@ -6,7 +6,13 @@ import '../../core/theme/app_colors.dart';
 /// Renderizador de alta performance (60fps) do Tabuleiro Oficial do Não Te Errites
 /// (Disposição Original da Imagem — Anti-horário, 80 casas, 4 corredores 1..9, 16 peças).
 class OfficialBoardPainter extends CustomPainter {
-  const OfficialBoardPainter();
+  const OfficialBoardPainter({
+    this.previewColor,
+    this.previewProgress,
+  });
+
+  final BoardPlayerColor? previewColor;
+  final int? previewProgress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -177,6 +183,31 @@ class OfficialBoardPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(2.0, u * 0.16),
     );
+
+    // 5. Peça de demonstração do percurso oficial (80 casas anti-horário + corredor 1..9 + META)
+    if (previewColor != null && previewProgress != null) {
+      final Offset unitCenter = BoardSpec.progressCenterInUnits(previewColor!, previewProgress!);
+      final Offset pxCenter = Offset(unitCenter.dx * u, unitCenter.dy * u);
+      canvas.drawCircle(
+        pxCenter,
+        u * 0.72,
+        Paint()..color = AppColors.brandAccent.withValues(alpha: 0.42),
+      );
+      canvas.drawCircle(
+        pxCenter,
+        u * 0.48,
+        Paint()..color = BoardSpec.primaryColor(previewColor!),
+      );
+      canvas.drawCircle(
+        pxCenter,
+        u * 0.48,
+        Paint()
+          ..color = AppColors.surfaceBoardFrame
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = u * 0.12,
+      );
+      canvas.drawCircle(pxCenter, u * 0.16, Paint()..color = Colors.white);
+    }
   }
 
   void _drawBase(
@@ -303,5 +334,8 @@ class OfficialBoardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant OfficialBoardPainter oldDelegate) {
+    return oldDelegate.previewColor != previewColor ||
+        oldDelegate.previewProgress != previewProgress;
+  }
 }

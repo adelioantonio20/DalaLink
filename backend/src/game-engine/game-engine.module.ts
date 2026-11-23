@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
+import { GameEngineController } from './game-engine.controller';
+import { GameEngineService } from './game-engine.service';
 
-/**
- * Módulo reservado ao Motor de Jogo server-authoritative (Fase 3).
- * Na Fase 2 expõe apenas a geometria oficial aprovada (BOARD_SPEC.json) e contratos.
- */
-@Module({})
+@Module({
+  controllers: [GameEngineController],
+  providers: [GameEngineService],
+  exports: [GameEngineService],
+})
 export class GameEngineModule {}

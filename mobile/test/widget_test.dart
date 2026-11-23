@@ -15,6 +15,17 @@ void main() {
     expect(BoardSpec.fichaOwnerByArm[BoardArm.bottom], BoardPlayerColor.green);
     expect(BoardSpec.fichaOwnerByArm[BoardArm.left], BoardPlayerColor.purple);
     expect(BoardSpec.financialModuleEnabled, false);
+
+    // Passo 0 = F de saída e passo 75 = FICHA própria no sentido anti-horário
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.blue, 0), 10);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.blue, 75), 15);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.purple, 0), 70);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.purple, 75), 75);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.green, 0), 50);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.green, 75), 55);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.red, 0), 30);
+    expect(BoardSpec.progressToTrackIndex(BoardPlayerColor.red, 75), 35);
+    expect(BoardSpec.progressCenterInUnits(BoardPlayerColor.blue, 85), const Offset(12.0, 12.0));
   });
 
   testWidgets('Fluxo de Login OTP (+244) abre o Lobby Principal', (WidgetTester tester) async {
@@ -33,9 +44,13 @@ void main() {
     expect(find.text('Criar Sala'), findsOneWidget);
   });
 
-  testWidgets('Ecrã de Partida renderiza o tabuleiro oficial de 80 casas', (WidgetTester tester) async {
+  testWidgets('Ecrã de Partida renderiza tabuleiro oficial e exibe estado das regras configuráveis (Fase 3)', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: GameScreen(playerCount: 4)));
-    expect(find.text('4J · Tabuleiro Oficial (80 Casas)'), findsOneWidget);
+    expect(find.text('4J · 80 Casas (Anti-horário)'), findsOneWidget);
     expect(find.byType(CustomPaint), findsWidgets);
+
+    await tester.tap(find.byTooltip('Estado das Regras'));
+    await tester.pumpAndSettle();
+    expect(find.text('Motor de Jogo — Fase 3 (Configurável)'), findsOneWidget);
   });
 }

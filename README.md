@@ -77,9 +77,10 @@ Toda a equipa (Product Owner e agentes Gemini / Antigravity) deve manter e consu
 
 ## Estado Actual
 
-- **Fase 0 — Descoberta e Validação:** Concluída (`BOARD_SPEC.json` aprovado — 80 casas anti-horário).
-- **Fase 1 — Design e Prototipagem:** Concluída e aprovada pelo Product Owner (`DESIGN_SYSTEM.md`, `USER_FLOWS.md`, protótipo navegável).
-- **Fase 2 — Fundação Técnica:** Entregáveis concluídos (`infra/`, `backend/` NestJS + migração PostgreSQL MVP, `mobile/` Flutter Android/iOS com `OfficialBoardPainter`), **aguardando aprovação do Product Owner** para avançar para a **Fase 3 (Motor de Jogo configurável)**.
+- **Fase 0 — Descoberta e Validação:** Concluída e aprovada (`BOARD_SPEC.json` — 80 casas anti-horário).
+- **Fase 1 — Design e Prototipagem:** Concluída e aprovada (`DESIGN_SYSTEM.md`, `USER_FLOWS.md`, protótipo navegável).
+- **Fase 2 — Fundação Técnica:** Concluída e aprovada (`infra/`, `backend/`, migração PostgreSQL MVP, `mobile/` Flutter Android/iOS).
+- **Fase 3 — Motor de Jogo:** Entregáveis concluídos (`backend/src/game-engine/` configurável com gate `ADR-008`, 17/17 testes Jest verdes, App Flutter + APK actualizado com simulador de percurso de 85 passos), **aguardando aprovação do Product Owner** para avançar para a **Fase 4 (Multiplayer)**.
 
 ---
 

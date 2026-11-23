@@ -1,5 +1,6 @@
-import 'dart:math' as math;
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import '../../core/config/board_spec.dart';
 import '../../core/theme/app_colors.dart';
 import 'official_board_painter.dart';
 
@@ -13,15 +14,40 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  final math.Random _demoRandom = math.Random();
   bool _reconnecting = false;
-  int? _lastDemoRoll;
   String? _reactionText;
+  Timer? _simTimer;
+  int? _previewProgress;
+  final BoardPlayerColor _previewColor = BoardPlayerColor.blue;
 
-  void _rollDemoIntent() {
-    if (_reconnecting) return;
-    setState(() {
-      _lastDemoRoll = _demoRandom.nextInt(6) + 1;
+  @override
+  void dispose() {
+    _simTimer?.cancel();
+    super.dispose();
+  }
+
+  void _togglePathSimulation() {
+    if (_simTimer != null) {
+      _simTimer?.cancel();
+      _simTimer = null;
+      setState(() => _previewProgress = null);
+      return;
+    }
+
+    setState(() => _previewProgress = 0);
+    _simTimer = Timer.periodic(const Duration(milliseconds: 90), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      final int next = (_previewProgress ?? 0) + 1;
+      if (next > 85) {
+        timer.cancel();
+        _simTimer = null;
+        setState(() {});
+        return;
+      }
+      setState(() => _previewProgress = next);
     });
   }
 
@@ -34,17 +60,77 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
+  void _showRulesStatusSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Motor de Jogo — Fase 3 (Configurável)',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'Tabuleiro Oficial Aprovado: 80 casas (Disposição Original Anti-horário), 4 corredores individuais (1 a 9), 4 bases (Azul, Vermelho, Verde, Roxo), 16 peças e área central META.',
+              style: TextStyle(fontSize: 13),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Regras Tradicionais (R-06 a R-20):',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Condições de saída da base/FICHA, capturas, jogadas extras, barreiras e penalizações permanecem 100% configuráveis no servidor (RuleSetConfig) e PENDENTES DE APROVAÇÃO DO PRODUCT OWNER (ADR-008).',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Conformidade MVP: Sem apostas nem movimentação de dinheiro real.',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.boardBlueDark),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _stepDescription() {
+    final p = _previewProgress;
+    if (p == null) {
+      return 'Fase 3 · Motor Configurável (Regras pendentes de PO)';
+    }
+    if (p == 0) return 'Percurso Oficial Azul: Casa F de saída (passo 0/85)';
+    if (p == 75) return 'Percurso Oficial Azul: Entrada na FICHA (passo 75/85)';
+    if (p >= 76 && p <= 84) {
+      return 'Percurso Oficial Azul: Corredor casa ${p - 75} (passo $p/85)';
+    }
+    if (p >= 85) return 'Percurso Oficial Azul: Chegada na META! (85/85)';
+    return 'Percurso Anti-horário (80 casas): passo $p/85';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool isSimRunning = _simTimer != null;
     return Scaffold(
       backgroundColor: AppColors.brandPrimary,
       appBar: AppBar(
-        title: Text('${widget.playerCount}J · Tabuleiro Oficial (80 Casas)'),
+        title: Text('${widget.playerCount}J · 80 Casas (Anti-horário)'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'Estado das Regras',
+            onPressed: _showRulesStatusSheet,
+          ),
           TextButton(
             onPressed: () => setState(() => _reconnecting = !_reconnecting),
             child: Text(
-              _reconnecting ? 'Restaurar' : 'Testar Rede',
+              _reconnecting ? 'Restaurar' : 'Rede',
               style: const TextStyle(color: AppColors.brandAccent, fontWeight: FontWeight.w700),
             ),
           ),
@@ -73,7 +159,7 @@ class _GameScreenState extends State<GameScreen> {
                     child: _PlayerHudCard(
                       initials: 'AM',
                       name: 'Tu (Azul)',
-                      status: 'Sua vez · 25s',
+                      status: 'Turno · Servidor',
                       color: AppColors.boardBlue,
                       active: true,
                     ),
@@ -103,9 +189,12 @@ class _GameScreenState extends State<GameScreen> {
                         aspectRatio: 1,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(10),
-                          child: const RepaintBoundary(
+                          child: RepaintBoundary(
                             child: CustomPaint(
-                              painter: OfficialBoardPainter(),
+                              painter: OfficialBoardPainter(
+                                previewColor: _previewProgress == null ? null : _previewColor,
+                                previewProgress: _previewProgress,
+                              ),
                               size: Size.infinite,
                             ),
                           ),
@@ -159,7 +248,7 @@ class _GameScreenState extends State<GameScreen> {
                 ],
               ),
             ),
-            // Barra de Dado + Reacções Rápidas
+            // Barra de Controlo Fase 3 (Simulador de Volta Oficial + Reacções)
             Container(
               color: const Color(0xFF0B1120),
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
@@ -172,25 +261,23 @@ class _GameScreenState extends State<GameScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _lastDemoRoll == null
-                                  ? 'Fundação Fase 2 · Tabuleiro Anti-horário'
-                                  : 'Pré-visualização Dado: $_lastDemoRoll',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                              _stepDescription(),
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
                             ),
                             const Text(
-                              'Regras dinâmicas configuráveis entram na Fase 3 (Motor de Jogo).',
-                              style: TextStyle(color: Colors.white60, fontSize: 11),
+                              'Toque em (i) para ver regras configuráveis pendentes de aprovação.',
+                              style: TextStyle(color: Colors.white60, fontSize: 10),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       ElevatedButton.icon(
-                        onPressed: _rollDemoIntent,
-                        icon: const Icon(Icons.casino_rounded),
-                        label: Text(_lastDemoRoll == null ? 'Dado' : '$_lastDemoRoll'),
+                        onPressed: _togglePathSimulation,
+                        icon: Icon(isSimRunning ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                        label: Text(isSimRunning ? 'Parar' : 'Percurso'),
                         style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(104, 48),
+                          minimumSize: const Size(112, 48),
                           backgroundColor: AppColors.brandAccent,
                           foregroundColor: AppColors.brandPrimary,
                         ),
