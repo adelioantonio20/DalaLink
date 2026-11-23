@@ -6,23 +6,23 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt/1.1.0/) e versi
 
 ---
 
-## [0.5.0] - 2026-11-22
+## [0.6.0] - 2026-11-22
 
-### Adicionado (Fase 3 — Motor de Jogo Configurável Server-Authoritative)
-- **Motor de Jogo Modular (`backend/src/game-engine/`):**
-  - `types.ts` — Modelo de estado imutável (`GameState`, `PieceState`, `PlayerState`, `GameEvent`, `LegalMove`, `GameResult`).
-  - `rules.config.ts` — `RuleSetConfig` 100% parametrizado mantendo todas as regras tradicionais não confirmadas (`R-06` a `R-20`) marcadas como `PENDING_PO_APPROVAL` com gate obrigatório `assertRulesApprovedForProduction` (`ADR-008`).
-  - `rng.ts` — Gerador server-side criptograficamente seguro (`CryptoDiceRng` via `node:crypto` `randomInt`).
-  - `path-calculator.ts` — Matemática exacta do percurso anti-horário de 80 casas + corredores finais individuais (`1..9`) + `META` (85 passos totais).
-  - `engine.ts` — Máquina de estados pura com validação de turno, anti-replay por sequência (`expectedSeq`), políticas configuráveis de saída da base, casas seguras (`F`/`FICHA`), capturas, barreiras, entrada na `META`, penalização por repetições, desistência 2J/4J e `replayEvents()` determinístico para auditoria.
-  - `game-engine.controller.ts` — Endpoint `GET /api/v1/engine/status` expondo topologia aprovada e regras pendentes de confirmação.
-- **Testes Automatizados (`backend/test/game-engine.spec.ts`):** 17/17 testes verdes (incluindo verificação de múltiplos perfis de regras sem hardcoding, testes anti-batota e 40 partidas completas aleatórias com verificação de replay determinístico).
-- **Aplicação Mobile Flutter (`mobile/`):** Adicionada animação interactiva de demonstração da volta completa de 85 passos (80 casas anti-horário + corredor `1..9` + `META`) no `OfficialBoardPainter` e folha de estado das regras pendentes do PO, com nova compilação de `app-release.apk`.
+### Adicionado (Fase 4 — Multiplayer em Tempo Real, Matchmaking e Reconexão)
+- **Game Runtime (`backend/src/game-runtime/`):** Orquestração de partidas vivas com estado autoritativo no servidor, histórico append-only de eventos, janelas de reconexão automática (`RF10`), `activeGameId` em `/api/v1/users/me` e actualização automática de estatísticas/ranking.
+- **Matchmaking Automático P2P (`backend/src/matchmaking/`):** Emparelhamento automático de 2 ou 4 jogadores com criação imediata de sala pública (`BLUE/GREEN` em 2J e `BLUE/PURPLE/GREEN/RED` anti-horário em 4J).
+- **WebSockets `/ws/game` (`backend/src/realtime/game.gateway.ts`):** Protocolo completo em tempo real (`room:join`, `room:ready`, `room:countdown`, `game:started`, `game:roll_dice`, `game:move_piece`, `game:reaction` com anti-spam, `game:resign`, `game:player_disconnected`, `game:player_reconnected` e `game:sync_request` -> `game:state_snapshot`).
+- **Histórico & Classificação (`backend/src/games/`):** Endpoints `GET /api/v1/games/history`, `GET /api/v1/games/:gameId`, `GET /api/v1/games/:gameId/events` e `GET /api/v1/leaderboard`.
+- **Testes E2E Multiplayer (`backend/test/multiplayer-realtime.spec.ts`):** 19/19 testes verdes com clientes Socket.IO reais.
+- **Mobile Flutter (`mobile/`) & APK Google Drive:** Adicionado `ApiClient` configurável em `Perfil & Definições` (`/health/ready`), compilado `nao-te-errites-v0.6.0-fase4.apk` e gravado no Google Drive do Product Owner.
 
 ---
 
+## [0.5.0] - 2026-11-22
+- Fase 3 (Motor de Jogo Configurável Server-Authoritative): `RuleSetConfig` com gate `ADR-008`, `path-calculator.ts` (80 casas anti-horário), `CryptoDiceRng`, replay determinístico, 17/17 testes Jest verdes — **Aprovada pelo Product Owner**.
+
 ## [0.4.0] - 2026-11-22
-- Fase 2 (Fundação Técnica): Infraestrutura Docker/CI, migração PostgreSQL MVP (`001_initial_mvp_schema.sql`), Backend NestJS modular, Aplicação Mobile Flutter Android/iOS e primeira compilação de `app-release.apk` — **Aprovada pelo Product Owner**.
+- Fase 2 (Fundação Técnica): Infra Docker/CI, migração PostgreSQL MVP, Backend NestJS modular, App Flutter e APK — **Aprovada pelo Product Owner**.
 
 ## [0.3.0] - 2026-11-22
 - Fecho da Fase 0 (`ADR-006..008`, `BOARD_SPEC.json` anti-horário) e Fase 1 (Design System, User Flows e protótipo clicável) — **Aprovada pelo Product Owner**.

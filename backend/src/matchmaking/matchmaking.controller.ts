@@ -16,7 +16,7 @@ export class MatchmakingController {
 
   @Post('join')
   join(@Req() req: AuthenticatedRequest, @Body() dto: JoinMatchmakingDto) {
-    return { ticket: this.matchmakingService.joinQueue(req.user!.sub, dto.mode) };
+    return this.matchmakingService.joinQueue(req.user!.sub, dto.mode);
   }
 
   @Delete('leave')

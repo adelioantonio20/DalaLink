@@ -229,4 +229,16 @@ export class AuthService {
     this.blockedByUser.set(blockerId, set);
     return { blockedCount: set.size };
   }
+
+  recordMatchOutcome(userId: string, won: boolean, pointsDelta: number): void {
+    const user = this.usersById.get(userId);
+    if (!user) return;
+    user.gamesPlayed += 1;
+    if (won) user.gamesWon += 1;
+    user.rankingPoints = Math.max(0, user.rankingPoints + pointsDelta);
+  }
+
+  listAllUsers(): UserRecord[] {
+    return Array.from(this.usersById.values());
+  }
 }

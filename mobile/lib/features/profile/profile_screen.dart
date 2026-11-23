@@ -1,10 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/config/board_spec.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../auth/login_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late final TextEditingController _serverController;
+  String? _serverStatus;
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _serverController = TextEditingController(text: ApiClient.instance.baseUrl);
+  }
+
+  @override
+  void dispose() {
+    _serverController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _testServer() async {
+    setState(() {
+      _checking = true;
+      ApiClient.instance.baseUrl = _serverController.text.trim();
+    });
+    final res = await ApiClient.instance.checkHealth();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _serverStatus = res.message;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +57,42 @@ class ProfileScreen extends StatelessWidget {
               ),
               title: Text('Adélio M.', style: TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text('+244 923 ••• 789 · Verificado por OTP'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Ligação ao Servidor Multiplayer (Fase 4)',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _serverController,
+                    decoration: InputDecoration(
+                      labelText: 'URL da API Backend',
+                      hintText: 'http://192.168.1.10:3000/api/v1',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.tonal(
+                    onPressed: _checking ? null : _testServer,
+                    child: Text(_checking ? 'A verificar...' : 'Testar Ligação ao Servidor'),
+                  ),
+                  if (_serverStatus != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _serverStatus!,
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -47,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
-              'Conformidade MVP: Plataforma P2P recreativa sem dinheiro real (módulo financeiro activo: ${BoardSpec.financialModuleEnabled ? 'Sim' : 'Não'}).',
+              'Conformidade MVP (v0.6.0): Plataforma P2P recreativa sem dinheiro real (módulo financeiro activo: ${BoardSpec.financialModuleEnabled ? 'Sim' : 'Não'}).',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ),

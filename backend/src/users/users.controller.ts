@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nest
 import { IsString, Length } from 'class-validator';
 import { AuthGuard, AuthenticatedRequest } from '../auth/auth.guard';
 import { AuthService } from '../auth/auth.service';
+import { GameRuntimeService } from '../game-runtime/game-runtime.service';
 
 class UpdateProfileDto {
   @IsString()
@@ -12,14 +13,17 @@ class UpdateProfileDto {
 @Controller('users')
 @UseGuards(AuthGuard)
 export class UsersController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly runtimeService: GameRuntimeService,
+  ) {}
 
   @Get('me')
   getMe(@Req() req: AuthenticatedRequest) {
     const user = this.authService.getUserById(req.user!.sub);
     return {
       user,
-      activeGameId: null,
+      activeGameId: this.runtimeService.getActiveGameIdForUser(user.id),
       financialModuleEnabled: false,
     };
   }
