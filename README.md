@@ -81,7 +81,8 @@ Toda a equipa (Product Owner e agentes Gemini / Antigravity) deve manter e consu
 - **Fase 1 — Design e Prototipagem:** Concluída e aprovada (`DESIGN_SYSTEM.md`, `USER_FLOWS.md`, protótipo navegável).
 - **Fase 2 — Fundação Técnica:** Concluída e aprovada (`infra/`, `backend/`, migração PostgreSQL MVP, `mobile/` Flutter Android/iOS).
 - **Fase 3 — Motor de Jogo:** Concluída e aprovada (`backend/src/game-engine/` configurável com gate `ADR-008`).
-- **Fase 4 — Multiplayer:** Entregáveis concluídos (salas 2J/4J, matchmaking automático, WebSockets `/ws/game`, reconexão `RF10`, histórico/ranking, 19/19 testes E2E verdes e APK `v0.6.0` carregado no Google Drive), **aguardando aprovação do Product Owner** para avançar para a **Fase 5 (Painel Administrativo)**.
+- **Fase 4 — Multiplayer:** Concluída e aprovada (salas 2J/4J, matchmaking automático, WebSockets `/ws/game`, reconexão `RF10`, histórico/ranking).
+- **Fase 5 — Administração:** Entregáveis concluídos (`admin/`, APIs RBAC `/api/v1/admin/*`, denúncias, auditoria append-only, replay determinístico, 22/22 testes verdes, APK `v0.7.0` e [`Manual_Instalacao_Nao_Te_Errites_Android.pdf`](./docs/Manual_Instalacao_Nao_Te_Errites_Android.pdf) no Google Drive), **aguardando aprovação do Product Owner** para avançar para a **Fase 6 (Testes e Piloto)**.
 
 ---
 

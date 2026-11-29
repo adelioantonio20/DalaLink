@@ -41,6 +41,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  Future<void> _openReportDialog() async {
+    String selectedCategory = 'BUG';
+    final TextEditingController descController = TextEditingController();
+
+    final bool? submitted = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Denúncia / Reportar Problema', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: selectedCategory,
+                  decoration: const InputDecoration(labelText: 'Categoria', border: OutlineInputBorder()),
+                  items: const [
+                    DropdownMenuItem(value: 'BUG', child: Text('Erro técnico / Bug')),
+                    DropdownMenuItem(value: 'CHEATING_SUSPICION', child: Text('Suspeita de batota')),
+                    DropdownMenuItem(value: 'INTENTIONAL_ABANDON', child: Text('Abandono intencional')),
+                    DropdownMenuItem(value: 'ABUSE', child: Text('Comportamento abusivo')),
+                    DropdownMenuItem(value: 'OTHER', child: Text('Outro')),
+                  ],
+                  onChanged: (v) => setDialogState(() => selectedCategory = v ?? 'BUG'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: descController,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Descrição',
+                    hintText: 'Descreva brevemente o ocorrido...',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Enviar'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (submitted == true && descController.text.trim().length >= 5) {
+      final res = await ApiClient.instance.submitReport(
+        category: selectedCategory,
+        description: descController.text.trim(),
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message)));
+      }
+    }
+    descController.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,7 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text(
-                    'Ligação ao Servidor Multiplayer (Fase 4)',
+                    'Ligação ao Servidor Multiplayer',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
@@ -96,16 +157,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const Card(
+          Card(
             child: Column(
               children: [
-                ListTile(leading: Icon(Icons.volume_up_outlined), title: Text('Efeitos Sonoros'), trailing: Text('Ligado')),
-                Divider(height: 1),
-                ListTile(leading: Icon(Icons.notifications_outlined), title: Text('Notificações de Turno'), trailing: Text('Ligado')),
-                Divider(height: 1),
-                ListTile(leading: Icon(Icons.block_outlined), title: Text('Utilizadores Bloqueados'), trailing: Text('0')),
-                Divider(height: 1),
-                ListTile(leading: Icon(Icons.flag_outlined), title: Text('Denúncias e Suporte'), trailing: Icon(Icons.chevron_right)),
+                const ListTile(leading: Icon(Icons.volume_up_outlined), title: Text('Efeitos Sonoros'), trailing: Text('Ligado')),
+                const Divider(height: 1),
+                const ListTile(leading: Icon(Icons.notifications_outlined), title: Text('Notificações de Turno'), trailing: Text('Ligado')),
+                const Divider(height: 1),
+                const ListTile(leading: Icon(Icons.block_outlined), title: Text('Utilizadores Bloqueados'), trailing: Text('0')),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined, color: AppColors.boardBlue),
+                  title: const Text('Denúncias e Suporte', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('Reportar erro ou comportamento para a moderação'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _openReportDialog,
+                ),
               ],
             ),
           ),
@@ -118,7 +185,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
-              'Conformidade MVP (v0.6.0): Plataforma P2P recreativa sem dinheiro real (módulo financeiro activo: ${BoardSpec.financialModuleEnabled ? 'Sim' : 'Não'}).',
+              'Conformidade MVP (v0.7.0 · Fase 5): Plataforma P2P recreativa sem dinheiro real (módulo financeiro activo: ${BoardSpec.financialModuleEnabled ? 'Sim' : 'Não'}).',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ),

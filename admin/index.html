@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Não Te Errites — Painel Administrativo</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --fg:#0f172a; --muted:#475569; --border:#e2e8f0; --accent:#0284c7; --warn:#f59e0b; --ok:#16a34a; --err:#dc2626; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--fg); padding:24px; }
+    .wrap { max-width:1120px; margin:0 auto; display:grid; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    input, select, button { padding:9px 12px; border-radius:9px; border:1px solid var(--border); font-size:13px; }
+    button { background:var(--fg); color:#fff; font-weight:700; cursor:pointer; border:none; }
+    button.sec { background:#e2e8f0; color:var(--fg); }
+    .grid4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+    .kpi { font-size:26px; font-weight:900; margin-top:4px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:10px; border-bottom:1px solid var(--border); }
+    pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:10px; overflow:auto; font-size:12px; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:#dcfce7; color:#166534; }
+    .badge.warn { background:#fef3c7; color:#92400e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <h1 style="margin:0;font-size:20px;">Não Te Errites — Painel Administrativo (Fase 5)</h1>
+        <small style="color:var(--muted);">Consola ligada a <code>/api/v1/admin/*</code> · RBAC · Auditoria append-only</small>
+      </div>
+      <div class="row">
+        <span class="badge">ADR-005: Financeiro Desactivado</span>
+        <span class="badge warn" id="rules-badge">Regras: PENDING_PO_APPROVAL</span>
+      </div>
+    </div>
+
+    <div class="card" id="login-card">
+      <h2 style="margin:0 0 10px;font-size:15px;">Autenticação Administrativa</h2>
+      <div class="row" style="justify-content:flex-start;">
+        <input id="api-url" value="http://localhost:3000/api/v1" style="min-width:250px;" />
+        <input id="email" type="email" placeholder="admin@naoteerrites.ao" value="admin@naoteerrites.ao" />
+        <input id="password" type="password" placeholder="Palavra-passe" />
+        <button onclick="login()">Entrar</button>
+      </div>
+      <p id="auth-msg" style="font-size:12px;color:var(--muted);margin:8px 0 0;"></p>
+    </div>
+
+    <div id="dashboard" style="display:none;" class="wrap">
+      <div class="grid4" id="kpis"></div>
+
+      <div class="card">
+        <div class="row"><h2 style="margin:0;font-size:15px;">Contas de Utilizadores</h2><button class="sec" onclick="refreshAll()">Actualizar</button></div>
+        <table><thead><tr><th>Username</th><th>Telefone</th><th>Estado</th><th>Pontos</th><th>Acções</th></tr></thead><tbody id="users-body"></tbody></table>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:15px;">Partidas & Inspector de Replay Determinístico</h2>
+        <table><thead><tr><th>Sala</th><th>Modo</th><th>Estado</th><th>Eventos</th><th>Auditoria</th></tr></thead><tbody id="games-body"></tbody></table>
+        <pre id="replay-out" style="display:none;margin-top:12px;"></pre>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:15px;">Denúncias</h2>
+        <table><thead><tr><th>Categoria</th><th>Descrição</th><th>Estado</th><th>Acção</th></tr></thead><tbody id="reports-body"></tbody></table>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:15px;">Audit Logs (Imutável)</h2>
+        <pre id="audit-out"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = null;
+    const api = () => document.getElementById('api-url').value.replace(/\/$/, '');
+
+    async function apiFetch(path, opts = {}) {
+      const res = await fetch(api() + path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(opts.headers || {}),
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.message || data?.error?.message || 'Erro HTTP ' + res.status);
+      return data;
+    }
+
+    async function login() {
+      const msg = document.getElementById('auth-msg');
+      try {
+        const res = await apiFetch('/admin/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value,
+          }),
+        });
+        token = res.accessToken;
+        msg.textContent = `Sessão iniciada como ${res.admin.fullName} (${res.admin.role}).`;
+        document.getElementById('dashboard').style.display = 'grid';
+        await refreshAll();
+      } catch (e) {
+        msg.textContent = 'Falha no login: ' + e.message;
+      }
+    }
+
+    async function refreshAll() {
+      const [ov, us, gs, rp, au] = await Promise.all([
+        apiFetch('/admin/metrics/overview'),
+        apiFetch('/admin/users'),
+        apiFetch('/admin/games'),
+        apiFetch('/admin/reports'),
+        apiFetch('/admin/audit-logs?limit=50'),
+      ]);
+
+      document.getElementById('rules-badge').textContent = 'Regras: ' + ov.governance.rulesApprovalStatus;
+      document.getElementById('kpis').innerHTML = [
+        ['Utilizadores', ov.metrics.totalUsers],
+        ['Partidas Totais', ov.metrics.totalGames],
+        ['Denúncias Abertas', ov.metrics.openReports],
+        ['Registos Auditoria', ov.metrics.totalAuditLogs],
+      ].map(([label, val]) => `<div class="card"><div style="font-size:12px;color:var(--muted)">${label}</div><div class="kpi">${val}</div></div>`).join('');
+
+      document.getElementById('users-body').innerHTML = us.users.map(u => `
+        <tr>
+          <td><strong>${u.username}</strong></td>
+          <td>${u.phoneE164}</td>
+          <td>${u.status}</td>
+          <td>${u.rankingPoints}</td>
+          <td>
+            <button class="sec" onclick="setUserStatus('${u.id}', '${u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'}')">
+              ${u.status === 'ACTIVE' ? 'Suspender' : 'Reactivar'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('games-body').innerHTML = gs.games.map(g => `
+        <tr>
+          <td><code>${g.roomCode}</code></td>
+          <td>${g.mode}</td>
+          <td>${g.status}</td>
+          <td>${g.seq}</td>
+          <td><button class="sec" onclick="inspectReplay('${g.gameId}')">Validar Replay</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('reports-body').innerHTML = rp.reports.map(r => `
+        <tr>
+          <td><strong>${r.category}</strong></td>
+          <td>${r.description}</td>
+          <td>${r.status}</td>
+          <td><button class="sec" onclick="resolveReport('${r.id}')">Resolver</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('audit-out').textContent = JSON.stringify(au.logs, null, 2);
+    }
+
+    async function setUserStatus(id, status) {
+      await apiFetch(`/admin/users/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status, reason: 'Acção via Painel Admin Web' }),
+      });
+      await refreshAll();
+    }
+
+    async function inspectReplay(gameId) {
+      const data = await apiFetch(`/admin/games/${gameId}/replay`);
+      const pre = document.getElementById('replay-out');
+      pre.style.display = 'block';
+      pre.textContent = JSON.stringify(data, null, 2);
+      await refreshAll();
+    }
+
+    async function resolveReport(id) {
+      await apiFetch(`/admin/reports/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'RESOLVED', resolutionNotes: 'Analisado via painel admin.' }),
+      });
+      await refreshAll();
+    }
+  </script>
+</body>
+</html>

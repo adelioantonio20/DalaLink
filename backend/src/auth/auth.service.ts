@@ -241,4 +241,17 @@ export class AuthService {
   listAllUsers(): UserRecord[] {
     return Array.from(this.usersById.values());
   }
+
+  updateUserStatus(userId: string, status: UserRecord['status']): UserRecord {
+    const user = this.getUserById(userId);
+    user.status = status;
+    if (status !== 'ACTIVE') {
+      for (const session of this.sessionsById.values()) {
+        if (session.userId === userId) {
+          session.revoked = true;
+        }
+      }
+    }
+    return user;
+  }
 }

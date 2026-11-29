@@ -251,6 +251,34 @@ export class GameRuntimeService {
     }));
   }
 
+  listAllGames() {
+    return Array.from(this.gamesById.values())
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+      .map((session) => this.getGameSummary(session.gameId));
+  }
+
+  verifyGameReplay(gameId: string) {
+    const session = this.getSessionOrThrow(gameId);
+    const config = this.engineService.getActiveConfig();
+    const replayed = this.engineService.engine.replayEvents(
+      session.initialInput,
+      session.events,
+      config,
+    );
+    const replayVerified = JSON.stringify(replayed) === JSON.stringify(session.state);
+    return {
+      gameId: session.gameId,
+      roomCode: session.roomCode,
+      mode: session.state.mode,
+      rulesVersion: session.state.rulesVersion,
+      rulesApprovedByPo: session.state.rulesApprovedByPo,
+      replayVerified,
+      totalEvents: session.events.length,
+      events: session.events,
+      state: session.state,
+    };
+  }
+
   private finalizeMatch(session: LiveGameSession): void {
     if (session.finishedAt) return;
     session.finishedAt = new Date().toISOString();

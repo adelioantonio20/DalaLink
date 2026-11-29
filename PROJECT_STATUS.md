@@ -1,10 +1,10 @@
 # Estado do Projecto — Não Te Errites
 
-- **Versão:** `0.6.0`
-- **Fases Concluídas e Aprovadas:** `Fase 0` (Descoberta e Validação) · `Fase 1` (Design e Prototipagem) · `Fase 2` (Fundação Técnica) · `Fase 3` (Motor de Jogo Configurável)
-- **Fase Actual:** `Fase 4 — Multiplayer em Tempo Real` (**ENTREGÁVEIS PRONTOS PARA APROVAÇÃO DO PO**)
-- **Última Actualização:** 2026-11-22
-- **Regra de Gate Activa:** Cada fase só avança para a etapa seguinte após aprovação formal dos seus entregáveis demonstráveis pelo Product Owner.
+- **Versão:** `0.7.0`
+- **Fases Concluídas e Aprovadas:** `Fase 0` · `Fase 1` · `Fase 2` · `Fase 3` · `Fase 4`
+- **Fase Actual:** `Fase 5 — Painel Administrativo e Moderação` (**ENTREGÁVEIS PRONTOS PARA APROVAÇÃO DO PO**)
+- **Última Actualização:** 2026-11-29
+- **Repositório GitHub:** Sincronizado via `git push` em `adelioantonio20/DalaLink` (`main`).
 
 ---
 
@@ -16,21 +16,20 @@
 | **Fase 1** | Design e Prototipagem | **Concluída e Aprovada** | Agente 05 (UI/UX), PO | `DESIGN_SYSTEM.md`, `USER_FLOWS.md` e protótipo clicável aprovados |
 | **Fase 2** | Fundação Técnica | **Concluída e Aprovada** | Agente 02, Agente 03, Agente 06, Agente 08 | Backend NestJS, migração PostgreSQL MVP, Docker/CI, App Flutter e APK |
 | **Fase 3** | Motor de Jogo | **Concluída e Aprovada** | Agente 04 (Game Engine), Agente 07 | Motor puro server-authoritative (80 casas anti-horário + corredores `1..9`) configurável (`ADR-008`) |
-| **Fase 4** | Multiplayer | **Aguardando Aprovação do PO** | Agente 02, Agente 03, Agente 07 | Salas privadas 2J/4J, matchmaking automático 2J/4J, WebSockets `/ws/game`, reconexão automática (`RF10`), histórico/ranking, 19/19 testes E2E verdes e APK no Google Drive |
-| **Fase 5** | Administração | **Próxima (após aprovação da Fase 4)** | Agente 02, Web Admin | Dashboard administrativo, gestão de contas, partidas/replay, denúncias, logs de auditoria |
-| **Fase 6** | Testes e Piloto | Após Fase 5 | Agente 07 (QA/Seg), Agente 08 | Testes funcionais, carga, segurança, matriz Android, piloto com jogadores |
+| **Fase 4** | Multiplayer | **Concluída e Aprovada** | Agente 02, Agente 03, Agente 07 | Salas 2J/4J, matchmaking automático, WebSockets `/ws/game`, reconexão `RF10`, histórico/ranking |
+| **Fase 5** | Administração | **Aguardando Aprovação do PO** | Agente 02, Web Admin | Painel Web (`admin/`), APIs `/api/v1/admin/*` com RBAC, denúncias (`/reports`), `audit_logs` append-only, replay determinístico verificado, 22/22 testes verdes, APK `v0.7.0` e Manual PDF no Google Drive |
+| **Fase 6** | Testes e Piloto | **Próxima (após aprovação da Fase 5)** | Agente 07 (QA/Seg), Agente 08 | Testes de carga, auditoria de segurança, matriz Android e piloto com utilizadores |
 | **Fase 7** | Componente Financeira | **SUSPENSA / CONDICIONADA** | Jurídico + ISJ + Equipa Técnica | **Parecer jurídico favorável + licenciamento Lei n.º 17/24 e ISJ** |
 | **Fase 8** | Lançamento (MVP) | Após Fase 6 + `PO-009` | Agente 08, PO | Produção, Google Play, privacidade, termos, monitorização, suporte |
 
 ---
 
-## 2. Entregáveis Demonstráveis da Fase 4 (Prontos para Validação)
+## 2. Entregáveis Demonstráveis da Fase 5
 
 | Entregável | Localização | Verificação |
 | :--- | :--- | :--- |
-| Orquestrador de Partidas Vivas & Reconexão | [`backend/src/game-runtime/game-runtime.service.ts`](./backend/src/game-runtime/game-runtime.service.ts) | Sessões activas, deadlines de turno/reconexão, histórico e ranking |
-| Matchmaking Automático P2P (2J e 4J) | [`backend/src/matchmaking/matchmaking.service.ts`](./backend/src/matchmaking/matchmaking.service.ts) | Emparelhamento automático + criação de sala pública validados em E2E |
-| Protocolo WebSocket Completo (`/ws/game`) | [`backend/src/realtime/game.gateway.ts`](./backend/src/realtime/game.gateway.ts) | `room:join`, `room:ready`, `game:started`, `game:roll_dice`, `game:move_piece`, `game:reaction`, `game:resign`, `game:sync_request` |
-| APIs de Histórico, Eventos e Classificação | [`backend/src/games/games.controller.ts`](./backend/src/games/games.controller.ts), [`backend/src/games/leaderboard.controller.ts`](./backend/src/games/leaderboard.controller.ts) | `/games/history`, `/games/:id/events`, `/leaderboard` |
-| Testes E2E Multiplayer com Sockets Reais | [`backend/test/multiplayer-realtime.spec.ts`](./backend/test/multiplayer-realtime.spec.ts) | **19/19 testes Jest verdes** (3/3 suites) |
-| App Flutter + APK Release no Google Drive | [`mobile/lib/core/network/api_client.dart`](./mobile/lib/core/network/api_client.dart) + `nao-te-errites-v0.6.0-fase4.apk` | `flutter analyze`, `flutter test`, APK enviado ao Google Drive |
+| APIs Administrativas + RBAC (`SUPER_ADMIN`, `MODERATOR`, `SUPPORT`, `AUDITOR`) | [`backend/src/admin/`](./backend/src/admin/) | Isolamento total de tokens jogador vs admin + testes RBAC |
+| Gestão de Denúncias (`POST /api/v1/reports` & resolução admin) | [`backend/src/reports/`](./backend/src/reports/) | Ciclo completo testado |
+| Auditoria Append-Only (`audit_logs`) & Replay Determinístico | [`backend/src/audit/`](./backend/src/audit/), `GET /api/v1/admin/games/:id/replay` | `replayVerified: true`, **22/22 testes Jest verdes** |
+| Painel Administrativo Web | [`admin/index.html`](./admin/index.html) + artefacto `painel_admin_fase5.html` | Pronto para demonstração e ligação ao backend |
+| APK Actualizado (`v0.7.0`) + Manual PDF de Instalação Android | `nao-te-errites-v0.7.0-fase5.apk` + [`docs/Manual_Instalacao_Nao_Te_Errites_Android.pdf`](./docs/Manual_Instalacao_Nao_Te_Errites_Android.pdf) | Carregados na pasta `Não Te Errites` do Google Drive |
