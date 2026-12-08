@@ -185,7 +185,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               border: Border.all(color: AppColors.borderSubtle),
             ),
             child: Text(
-              'Conformidade MVP (v0.7.0 · Fase 5): Plataforma P2P recreativa sem dinheiro real (módulo financeiro activo: ${BoardSpec.financialModuleEnabled ? 'Sim' : 'Não'}).',
+              'Conformidade MVP (v0.8.0 · Regras Oficiais v1.0): Plataforma P2P recreativa sem dinheiro real (módulo financeiro activo: ${BoardSpec.financialModuleEnabled ? 'Sim' : 'Não'}).',
               style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
           ),

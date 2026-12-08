@@ -290,13 +290,13 @@ describe('Não Te Errites — Fase 3 (Motor de Jogo Configurável Server-Authori
       await app.close();
     });
 
-    it('expõe topologia aprovada e marca regras tradicionais como PENDING_PO_APPROVAL', async () => {
+    it('expõe topologia aprovada e regras oficiais APPROVED_BY_PO', async () => {
       const res = await request(app.getHttpServer()).get('/api/v1/engine/status').expect(200);
       expect(res.body.boardSpec.orientation).toBe('ORIGINAL_IMAGE_CCW');
       expect(res.body.boardSpec.perimeterTrackLength).toBe(80);
-      expect(res.body.rulesApprovalStatus).toBe('PENDING_PO_APPROVAL');
-      expect(res.body.pendingRuleIds).toContain('R-07');
-      expect(res.body.pendingRuleIds).toContain('R-10');
+      expect(res.body.rulesApprovalStatus).toBe('APPROVED_BY_PO');
+      expect(res.body.rulesVersion).toBe('1.0.0-official-po');
+      expect(res.body.pendingRuleIds).toEqual([]);
     });
   });
 });

@@ -71,7 +71,7 @@ describe('Não Te Errites — Fase 5 (Painel Administrativo, RBAC, Denúncias, A
       .set('Authorization', `Bearer ${auditorToken}`)
       .expect(200);
     expect(overview.body.governance.financialModuleEnabled).toBe(false);
-    expect(overview.body.governance.rulesApprovalStatus).toBe('PENDING_PO_APPROVAL');
+    expect(overview.body.governance.rulesApprovalStatus).toBe('APPROVED_BY_PO');
     expect(overview.body.governance.boardOrientation).toBe('ORIGINAL_IMAGE_CCW');
 
     // AUDITOR NÃO pode suspender contas -> 403 Forbidden

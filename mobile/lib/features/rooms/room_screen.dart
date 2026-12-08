@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/config/board_spec.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../game/game_models.dart';
 import '../game/game_screen.dart';
 
 class RoomScreen extends StatefulWidget {
@@ -11,25 +13,76 @@ class RoomScreen extends StatefulWidget {
 }
 
 class _RoomScreenState extends State<RoomScreen> {
+  final TextEditingController _joinCodeController = TextEditingController();
   int _playerCount = 4;
-  bool _isReady = true;
+  String _roomCode = 'NTE-482';
+  String? _onlineRoomId;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _joinCodeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _createOnlineRoom() async {
+    setState(() => _busy = true);
+    final res = await ApiClient.instance.createRoom(_playerCount);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (res.ok && res.roomCode != null) {
+        _roomCode = res.roomCode!;
+        _onlineRoomId = res.roomId;
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message)));
+  }
+
+  Future<void> _joinOnlineRoom() async {
+    final code = _joinCodeController.text.trim();
+    if (code.isEmpty) return;
+    setState(() => _busy = true);
+    final res = await ApiClient.instance.joinRoom(code);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (res.ok && res.roomCode != null) {
+        _roomCode = res.roomCode!;
+        _onlineRoomId = res.roomId;
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message)));
+    if (res.ok && res.roomId != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GameScreen(
+            playerCount: _playerCount,
+            matchMode: GameMatchMode.online,
+            onlineRoomId: res.roomId,
+            roomCode: res.roomCode,
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<({String name, BoardPlayerColor color, bool ready})> players = _playerCount == 2
-        ? [
-            (name: 'Tu (Anfitrião)', color: BoardPlayerColor.blue, ready: _isReady),
-            (name: 'Nádia S.', color: BoardPlayerColor.green, ready: true),
+    final List<({String name, BoardPlayerColor color})> seats = _playerCount == 2
+        ? const [
+            (name: 'Tu (Azul)', color: BoardPlayerColor.blue),
+            (name: 'Adversário (Verde)', color: BoardPlayerColor.green),
           ]
-        : [
-            (name: 'Tu (Anfitrião)', color: BoardPlayerColor.blue, ready: _isReady),
-            (name: 'Kiala P.', color: BoardPlayerColor.red, ready: true),
-            (name: 'Nádia S.', color: BoardPlayerColor.green, ready: true),
-            (name: 'Mauro C.', color: BoardPlayerColor.purple, ready: true),
+        : const [
+            (name: 'Tu (Azul)', color: BoardPlayerColor.blue),
+            (name: 'Jogador 2 (Roxo)', color: BoardPlayerColor.purple),
+            (name: 'Jogador 3 (Verde)', color: BoardPlayerColor.green),
+            (name: 'Jogador 4 (Vermelho)', color: BoardPlayerColor.red),
           ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sala Privada · NTE-482')),
+      appBar: AppBar(title: Text('Salas · $_roomCode')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -37,9 +90,9 @@ class _RoomScreenState extends State<RoomScreen> {
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Modalidade', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const Text('Modalidade da Partida', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 10),
                   SegmentedButton<int>(
                     segments: const [
@@ -55,57 +108,94 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
           const SizedBox(height: 12),
           Card(
-            child: ListTile(
-              title: const Text('Código da Sala', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              subtitle: const Text('NTE-482', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2)),
-              trailing: FilledButton.tonal(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Convite pronto: https://naoteerrites.ao/sala/NTE-482')),
-                  );
-                },
-                child: const Text('Partilhar'),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          const Text('Participantes na Mesa', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          ...players.map(
-            (p) => Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: BoardSpec.primaryColor(p.color),
-                  child: const Icon(Icons.person, color: Colors.white, size: 18),
-                ),
-                title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                subtitle: Text('Cor: ${BoardSpec.labelPt(p.color)}'),
-                trailing: Chip(
-                  label: Text(p.ready ? 'Pronto' : 'A aguardar'),
-                  backgroundColor: p.ready ? AppColors.boardGreenSoft : Colors.amber.shade100,
-                ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Entrar numa Sala Online por Código', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _joinCodeController,
+                          textCapitalization: TextCapitalization.characters,
+                          decoration: InputDecoration(
+                            hintText: 'Ex.: NTE-482',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: _busy ? null : _joinOnlineRoom,
+                        child: const Text('Entrar'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _createOnlineRoom,
+                    icon: const Icon(Icons.cloud_outlined),
+                    label: Text(_busy ? 'A ligar...' : 'Criar Sala Online no Servidor'),
+                  ),
+                ],
               ),
             ),
           ),
           const SizedBox(height: 12),
-          SwitchListTile(
-            value: _isReady,
-            onChanged: (v) => setState(() => _isReady = v),
-            title: const Text('Estou pronto para jogar', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text('Lugares na Mesa (Ordem Anti-horário)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          ...seats.map(
+            (s) => Card(
+              margin: const EdgeInsets.only(bottom: 6),
+              child: ListTile(
+                dense: true,
+                leading: CircleAvatar(
+                  backgroundColor: BoardSpec.primaryColor(s.color),
+                  child: const Icon(Icons.person, color: Colors.white, size: 18),
+                ),
+                title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                subtitle: Text('Cor: ${BoardSpec.labelPt(s.color)}'),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           ElevatedButton(
             onPressed: () {
+              final mode = _onlineRoomId != null ? GameMatchMode.online : GameMatchMode.vsBots;
               Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => GameScreen(playerCount: _playerCount)),
+                MaterialPageRoute<void>(
+                  builder: (_) => GameScreen(
+                    playerCount: _playerCount,
+                    matchMode: mode,
+                    onlineRoomId: _onlineRoomId,
+                    roomCode: _roomCode,
+                  ),
+                ),
               );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.brandAccent,
               foregroundColor: AppColors.brandPrimary,
             ),
-            child: const Text('Abrir Tabuleiro Oficial (Partida)'),
+            child: Text(_onlineRoomId != null ? 'Iniciar Partida Online ($_roomCode)' : 'Iniciar Partida Agora vs IA'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => GameScreen(
+                    playerCount: _playerCount,
+                    matchMode: GameMatchMode.passAndPlay,
+                  ),
+                ),
+              );
+            },
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            child: const Text('Iniciar em Passa-e-Joga (Mesmo Telemóvel)'),
           ),
         ],
       ),

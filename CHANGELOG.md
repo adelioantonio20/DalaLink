@@ -6,6 +6,20 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt/1.1.0/) e versi
 
 ---
 
+## [0.8.0] - 2026-12-08
+
+### Adicionado (Versão Jogável Completa — Regras Oficiais Aprovadas v1.0.0-official-po)
+- **Aprovação Formal das Regras Tradicionais (`R-06`..`R-20`):** Congeladas em [`docs/GAME_RULES.md`](./docs/GAME_RULES.md) e activadas no backend em `createOfficialApprovedRuleSetConfig()` (`APPROVED_BY_PO`, `1` dado, saída com `6`, jogada extra ao tirar `6` / capturar / chegar à `META`, 3×6 perde a vez, `F`/`FICHA` seguras, 2 peças iguais protegidas sem bloqueio, entrada livre no corredor `1..9`, chegada exacta na `META`, 4J termina no 1.º vencedor).
+- **Aplicação Android 100% Jogável (`mobile/`):**
+  - `LocalGameEngine` fiel às regras oficiais + **IA (Bots inteligentes)** para partidas de 2J e 4J imediatas.
+  - Modo **Passa-e-Joga (2J e 4J no mesmo telemóvel)** para jogar com amigos presencialmente.
+  - Cliente **Socket.IO (`/ws/game`)** (`OnlineGameClient`) + `ApiClient` REST completo para salas online P2P.
+  - `OfficialBoardPainter` interactivo com todas as **16 peças vivas**, destaque dourado pulsante nas peças tocáveis, indicadores de casa destino, toque directo no tabuleiro + botões rápidos de peça, vibração háptica, dado animado e ecrã de **Vitória & Pódio**.
+  - **Ícone personalizado do Não Te Errites** em todas as densidades Android (`mdpi`..`xxxhdpi`).
+- **APK Jogável & Google Drive:** Compilado `nao-te-errites-v0.8.0-jogavel.apk` e gravado na pasta `Não Te Errites` do Google Drive.
+
+---
+
 ## [0.7.0] - 2026-11-29
 
 ### Adicionado (Fase 5 — Painel Administrativo, RBAC, Denúncias e Auditoria)

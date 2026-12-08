@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../lobby/lobby_screen.dart';
 
@@ -13,33 +14,55 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _phoneController = TextEditingController(text: '923 456 789');
   final TextEditingController _otpController = TextEditingController(text: '482916');
   bool _otpSent = false;
+  bool _loading = false;
   String? _errorText;
+  String? _infoText;
 
   bool _isValidAngolaPhone(String raw) {
     final cleaned = raw.replaceAll(RegExp(r'[\s\-().]'), '');
     return RegExp(r'^(\+244)?9\d{8}$').hasMatch(cleaned);
   }
 
-  void _requestOtp() {
+  Future<void> _requestOtp() async {
     if (!_isValidAngolaPhone(_phoneController.text)) {
-      setState(() {
-        _errorText = 'Número angolano inválido. Use o formato 9XXXXXXXX.';
-      });
+      setState(() => _errorText = 'Número angolano inválido. Use o formato 9XXXXXXXX.');
       return;
     }
     setState(() {
+      _loading = true;
       _errorText = null;
+      _infoText = null;
+    });
+
+    final res = await ApiClient.instance.requestOtp(_phoneController.text);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
       _otpSent = true;
+      if (res.ok && res.devOtp != null) {
+        _otpController.text = res.devOtp!;
+        _infoText = 'Código OTP recebido do servidor.';
+      } else if (!res.ok) {
+        _infoText = 'Servidor offline — pode continuar em modo local com o código de demonstração.';
+      }
     });
   }
 
-  void _verifyOtp() {
+  Future<void> _verifyOtp() async {
     if (_otpController.text.trim().length != 6) {
-      setState(() {
-        _errorText = 'Introduza o código OTP de 6 dígitos.';
-      });
+      setState(() => _errorText = 'Introduza o código OTP de 6 dígitos.');
       return;
     }
+    setState(() => _loading = true);
+    await ApiClient.instance.verifyOtp(_phoneController.text, _otpController.text.trim());
+    if (!mounted) return;
+    setState(() => _loading = false);
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const LobbyScreen()),
+    );
+  }
+
+  void _enterLocalImmediately() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const LobbyScreen()),
     );
@@ -61,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 28),
+              const SizedBox(height: 22),
               Center(
                 child: Container(
                   width: 76,
@@ -85,19 +108,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               const Text(
                 'Não Te Errites',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               const Text(
-                'O tradicional jogo angolano online · 2 ou 4 jogadores',
+                'O tradicional jogo angolano · 80 casas · 2 ou 4 jogadores',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 22),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
@@ -119,10 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(color: AppColors.borderSubtle),
                               ),
-                              child: const Text(
-                                'AO +244',
-                                style: TextStyle(fontWeight: FontWeight.w800),
-                              ),
+                              child: const Text('AO +244', style: TextStyle(fontWeight: FontWeight.w800)),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -137,18 +157,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         ElevatedButton(
-                          onPressed: _requestOtp,
+                          onPressed: _loading ? null : _requestOtp,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.brandAccent,
                             foregroundColor: AppColors.brandPrimary,
                           ),
-                          child: const Text('Receber Código SMS (OTP)'),
+                          child: Text(_loading ? 'A enviar...' : 'Receber Código SMS (OTP)'),
                         ),
                       ] else ...[
                         Text(
-                          'Código OTP enviado para +244 ${_phoneController.text}',
+                          'Código OTP para +244 ${_phoneController.text}',
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 10),
@@ -165,20 +185,27 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 12),
                         ElevatedButton(
-                          onPressed: _verifyOtp,
+                          onPressed: _loading ? null : _verifyOtp,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.brandPrimary,
                             foregroundColor: Colors.white,
                           ),
-                          child: const Text('Confirmar e Entrar'),
+                          child: Text(_loading ? 'A validar...' : 'Confirmar e Entrar'),
                         ),
                         TextButton(
                           onPressed: () => setState(() => _otpSent = false),
                           child: const Text('Alterar número de telefone'),
                         ),
                       ],
+                      if (_infoText != null) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          _infoText!,
+                          style: const TextStyle(color: AppColors.boardBlueDark, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        ),
+                      ],
                       if (_errorText != null) ...[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Text(
                           _errorText!,
                           style: const TextStyle(color: AppColors.statusError, fontSize: 12, fontWeight: FontWeight.w600),
@@ -188,9 +215,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _enterLocalImmediately,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text('Jogar Agora (Modo Rápido vs IA / Local)'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+              const SizedBox(height: 18),
               const Text(
-                'Plataforma P2P gratuita (MVP) · Sem apostas nem dinheiro real.',
+                'Versão Jogável v0.8.0 · 100% Gratuita (MVP sem dinheiro real).',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),

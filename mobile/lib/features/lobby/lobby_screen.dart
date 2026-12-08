@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
+import '../game/game_models.dart';
+import '../game/game_screen.dart';
 import '../matchmaking/matchmaking_screen.dart';
 import '../profile/profile_screen.dart';
 import '../ranking/ranking_screen.dart';
@@ -55,6 +57,14 @@ class _LobbyHomeView extends StatelessWidget {
   final VoidCallback onOpenRanking;
   final VoidCallback onOpenProfile;
 
+  void _launchMatch(BuildContext context, int playerCount, GameMatchMode mode) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => GameScreen(playerCount: playerCount, matchMode: mode),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return CustomScrollView(
@@ -74,7 +84,7 @@ class _LobbyHomeView extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              // Jogar Agora Card
+              // CTA Principal 1: Jogar Agora vs IA (Bots) — 100% jogável offline!
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -88,7 +98,7 @@ class _LobbyHomeView extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'PARTIDA RÁPIDA P2P',
+                          'JOGAR CONTRA IA (BOTS)',
                           style: TextStyle(color: AppColors.brandAccent, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.0),
                         ),
                         Container(
@@ -98,32 +108,28 @@ class _LobbyHomeView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
-                            'Online · Angola',
+                            'Pronto a Jogar',
                             style: TextStyle(color: Colors.greenAccent, fontSize: 11, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     const Text(
                       'Jogar Agora',
                       style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Encontre adversários em partidas de 2 ou 4 jogadores',
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
+                      'Partida completa imediata no tabuleiro oficial de 80 casas',
+                      style: TextStyle(color: Colors.white70, fontSize: 12.5),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
                           child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(builder: (_) => const MatchmakingScreen(playerCount: 2)),
-                              );
-                            },
+                            onPressed: () => _launchMatch(context, 2, GameMatchMode.vsBots),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.brandAccent,
                               foregroundColor: AppColors.brandPrimary,
@@ -134,11 +140,7 @@ class _LobbyHomeView extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(builder: (_) => const MatchmakingScreen(playerCount: 4)),
-                              );
-                            },
+                            onPressed: () => _launchMatch(context, 4, GameMatchMode.vsBots),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
                               foregroundColor: AppColors.brandPrimary,
@@ -151,35 +153,84 @@ class _LobbyHomeView extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              // Grid de acções do PRD 3.2
+              const SizedBox(height: 12),
+              // CTA 2: Passa-e-Joga (Mesmo Telemóvel com amigos!)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.groups_rounded, color: AppColors.boardGreen),
+                          SizedBox(width: 8),
+                          Text(
+                            'Passa-e-Joga (Mesmo Telemóvel)',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Jogue presencialmente com amigos sem precisar de internet',
+                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.tonal(
+                              onPressed: () => _launchMatch(context, 2, GameMatchMode.passAndPlay),
+                              child: const Text('2 Amigos (Local)'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FilledButton.tonal(
+                              onPressed: () => _launchMatch(context, 4, GameMatchMode.passAndPlay),
+                              child: const Text('4 Amigos (Local)'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Grid de acções Online / PRD 3.2
               GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.35,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.38,
                 children: [
                   _ActionTile(
                     icon: Icons.add_box_rounded,
                     color: AppColors.boardBlue,
-                    title: 'Criar Sala',
+                    title: 'Criar Sala Online',
                     subtitle: 'Sala privada p/ amigos',
                     onTap: onOpenRooms,
                   ),
                   _ActionTile(
-                    icon: Icons.tag_rounded,
-                    color: AppColors.boardGreen,
-                    title: 'Entrar numa Sala',
-                    subtitle: 'Por código ou link',
-                    onTap: onOpenRooms,
+                    icon: Icons.public_rounded,
+                    color: AppColors.boardRed,
+                    title: 'Matchmaking P2P',
+                    subtitle: 'Procurar online 2J/4J',
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const MatchmakingScreen(playerCount: 4)),
+                      );
+                    },
                   ),
                   _ActionTile(
                     icon: Icons.share_rounded,
                     color: AppColors.boardPurple,
                     title: 'Convidar Amigos',
-                    subtitle: 'WhatsApp / SMS',
+                    subtitle: 'Partilhar link / APK',
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Link de convite: https://naoteerrites.ao/convite')),
@@ -195,7 +246,7 @@ class _LobbyHomeView extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -204,7 +255,7 @@ class _LobbyHomeView extends StatelessWidget {
                   border: Border.all(color: AppColors.boardBlue.withValues(alpha: 0.3)),
                 ),
                 child: const Text(
-                  'MVP Social P2P: Tabuleiro tradicional angolano de 80 casas (Disposição Original Anti-horário). Todas as partidas são gratuitas, sem apostas nem dinheiro real.',
+                  'Regras Oficiais v1.0 Activas: 80 casas anti-horário, sai com 6, F/FICHA seguras, jogada extra ao tirar 6 / erritar / chegar na META. 100% gratuito (MVP sem dinheiro real).',
                   style: TextStyle(fontSize: 12, color: AppColors.boardBlueDark, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -247,7 +298,7 @@ class _ActionTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                  Text(title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800)),
                   Text(subtitle, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                 ],
               ),

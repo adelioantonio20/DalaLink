@@ -1,10 +1,9 @@
 # Estado do Projecto — Não Te Errites
 
-- **Versão:** `0.7.0`
-- **Fases Concluídas e Aprovadas:** `Fase 0` · `Fase 1` · `Fase 2` · `Fase 3` · `Fase 4`
-- **Fase Actual:** `Fase 5 — Painel Administrativo e Moderação` (**ENTREGÁVEIS PRONTOS PARA APROVAÇÃO DO PO**)
-- **Última Actualização:** 2026-11-29
-- **Repositório GitHub:** Sincronizado via `git push` em `adelioantonio20/DalaLink` (`main`).
+- **Versão:** `0.8.0` (Aplicação Android 100% Jogável — Regras Oficiais `v1.0.0-official-po` Aprovadas)
+- **Fases Concluídas:** `Fase 0` · `Fase 1` · `Fase 2` · `Fase 3` · `Fase 4` · `Fase 5` + **APK Jogável (vs IA, Passa-e-Joga 2J/4J e Online WebSockets)**
+- **Última Actualização:** 2026-12-08
+- **Repositório GitHub:** Branch dedicada `nao-te-errites` em `adelioantonio20/DalaLink`.
 
 ---
 

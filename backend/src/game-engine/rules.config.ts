@@ -105,6 +105,41 @@ export function createPendingRuleSetConfig(
 }
 
 /**
+ * Conjunto oficial de regras aprovado formalmente pelo Product Owner (2026-12-08):
+ * - 1 dado (1..6), saída da base apenas com 6
+ * - Jogada extra ao tirar 6, ao capturar peça ou ao chegar à META; três 6 seguidos perde a vez
+ * - F e FICHA seguras; captura opcional envia peça à base; 2 peças iguais protegem-se sem bloquear passagem
+ * - Entrada livre no corredor 1..9; chegada exacta na META; em 4J termina no 1.º vencedor
+ */
+export function createOfficialApprovedRuleSetConfig(): RuleSetConfig {
+  return {
+    rulesVersion: '1.0.0-official-po',
+    approvalStatus: 'APPROVED_BY_PO',
+    pendingRuleIds: [],
+    diceCount: 1,
+    diceSides: 6,
+    baseExitRollValues: [6],
+    extraTurnOnRollValues: [6],
+    extraTurnOnCapture: true,
+    extraTurnOnGoal: true,
+    maxConsecutiveBonusRolls: 3,
+    consecutiveRollPenalty: 'LOSE_TURN',
+    safeCellPolicy: 'F_AND_FICHA',
+    captureEnabled: true,
+    captureMandatory: false,
+    stackingPolicy: 'PROTECTED_PAIR',
+    mandatoryMoveIfAvailable: true,
+    requireCaptureBeforeCorridor: false,
+    overshootPolicy: 'BLOCK_MOVE',
+    piecesRequiredToWin: 4,
+    finishMode: 'FIRST_WINNER_ENDS_GAME',
+    turnTimeoutSeconds: 25,
+    maxConsecutiveTimeouts: 3,
+    reconnectGraceSeconds: 90,
+  };
+}
+
+/**
  * Gate obrigatório de conformidade (ADR-008):
  * Bloqueia qualquer tentativa de usar um conjunto de regras não aprovado pelo PO em produção.
  */

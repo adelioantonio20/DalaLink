@@ -44,13 +44,13 @@ Este documento regista as **Decisões de Arquitectura (ADRs)**, as **Decisões d
 
 | ID | Questão (PRD Secção 15) | Estado | Posição Actual |
 | :--- | :--- | :--- | :--- |
-| **PO-001** | Regras tradicionais exactas do *Não Te Errites* | **Tabuleiro Aprovado / Regras Dinâmicas Pendentes** | Tabuleiro 80 casas anti-horário aprovado (`ADR-006`). Regras de saída, capturas, jogadas extras e penalizações permanecem configuráveis e pendentes de confirmação final do PO (`ADR-008`). |
-| **PO-002** | Diferenças entre 2 e 4 jogadores | **Base Aprovada (Configurável)** | 2J (cantos opostos) e 4J (individual) suportados na arquitectura; detalhes de encerramento/pódio configuráveis em `RuleSetConfig`. |
-| **PO-003** | Condições de entrada, saída e vitória | **Configurável / Pendente de Confirmação PO** | Mantido estritamente configurável no Motor de Jogo até confirmação expressa do PO. |
+| **PO-001** | Regras tradicionais exactas do *Não Te Errites* | **Aprovado (2026-12-08)** | Regras oficiais `v1.0.0-official-po` congeladas em [`docs/GAME_RULES.md`](./docs/GAME_RULES.md) (80 casas anti-horário, 1 dado, sai com `6`, jogada extra `6`/captura/`META`, 3×6 perde vez, `F`/`FICHA` seguras, 2 peças iguais protegidas sem bloqueio, entrada livre no corredor `1..9`, chegada exacta na `META`). |
+| **PO-002** | Diferenças entre 2 e 4 jogadores | **Aprovado (2026-12-08)** | **2J:** Azul vs Verde (cantos opostos). **4J:** Azul → Roxo → Verde → Vermelho (anti-horário), termina no 1.º vencedor com pódio 2.º–4.º por progresso. |
+| **PO-003** | Condições de entrada, saída e vitória | **Aprovado (2026-12-08)** | Saída da base com `6`, captura opcional regressa à base, vitória com 4 peças na `META` por lançamento exacto. |
 | **PO-004** | Jogar gratuitamente contra amigos | **Aprovado (Base)** | Gratuito no MVP e mantido no modelo comunitário. |
-| **PO-005** | Partidas públicas e privadas no MVP | **Aprovado (Base)** | Ambos incluídos no MVP (salas privadas por código/convite + matchmaking público 2J/4J). |
+| **PO-005** | Partidas públicas e privadas no MVP | **Aprovado (Base)** | Ambos incluídos no MVP + modos **vs IA (Bots)** e **Passa-e-Joga Local**. |
 | **PO-006** | Chat livre vs reacções/mensagens rápidas | **Aprovado (Base)** | Mensagens rápidas predefinidas + emojis/reacções no MVP (sem chat de texto livre). |
-| **PO-007** | Desistências, timeouts e desconexões | **Configurável / Pendente de Confirmação PO** | Infraestrutura de temporizador server-side e reconexão automática implementada com parâmetros configuráveis pelo PO. |
+| **PO-007** | Desistências, timeouts e desconexões | **Aprovado (Base)** | Turno 25s, 3 timeouts = eliminação, janela de reconexão 90s; 2J vitória imediata por desistência, 4J continua entre restantes. |
 | **PO-008** | Identidade visual da marca | **Fase 1 em Aprovação** | Design System moderno-tradicional angolano baseado nas 4 cores oficiais do tabuleiro (entregue em [`docs/DESIGN_SYSTEM.md`](./docs/DESIGN_SYSTEM.md) e protótipo navegável). |
 | **PO-009** | Entidade jurídica responsável | **ABERTO (PO / JURÍDICO)** | Pendente de definição antes da publicação na Google Play (Fase 8) e obrigatório para Fase 7. |
 | **PO-010** | Enquadramento legal da modalidade com dinheiro real | **BLOQUEADO (FASE 7)** | Requer parecer jurídico e esclarecimento/licenciamento junto do **ISJ** (Lei n.º 17/24 e Instrutivo n.º 2/26). |

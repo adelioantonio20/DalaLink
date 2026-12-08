@@ -53,7 +53,7 @@ class MatchmakingScreen extends StatelessWidget {
                 backgroundColor: AppColors.brandAccent,
                 foregroundColor: AppColors.brandPrimary,
               ),
-              child: const Text('Entrar no Tabuleiro (Pré-visualização Fase 2)'),
+              child: const Text('Jogar Agora vs IA (Bots)'),
             ),
             const SizedBox(height: 12),
             TextButton(

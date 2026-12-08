@@ -6,18 +6,18 @@ import {
   ALL_UNCONFIRMED_RULE_IDS,
   RuleSetConfig,
   assertRulesApprovedForProduction,
-  createPendingRuleSetConfig,
+  createOfficialApprovedRuleSetConfig,
 } from './rules.config';
 
 @Injectable()
 export class GameEngineService {
   readonly engine = new GameEngine();
   readonly serverRng = new CryptoDiceRng();
-  private activeConfig: RuleSetConfig = createPendingRuleSetConfig();
+  private activeConfig: RuleSetConfig = createOfficialApprovedRuleSetConfig();
 
   getStatus() {
     return {
-      engineVersion: '0.5.0-phase3',
+      engineVersion: '1.0.0-playable',
       boardSpec: {
         name: BOARD_SPEC.boardName,
         status: BOARD_SPEC.status,
@@ -50,7 +50,7 @@ export class GameEngineService {
         reconnectGraceSeconds: this.activeConfig.reconnectGraceSeconds,
       },
       governanceNotice:
-        'Todas as regras tradicionais não confirmadas permanecem configuráveis e bloqueadas para produção até aprovação formal do Product Owner (ADR-008).',
+        'Regras oficiais v1.0.0-official-po formalmente aprovadas pelo Product Owner (2026-12-08).',
       allTrackedRuleIds: ALL_UNCONFIRMED_RULE_IDS,
     };
   }
